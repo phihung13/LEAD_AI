@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PropCRM - Premium Real Estate Leads</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-container">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar glass-panel">
+      <div class="brand">
+        <div class="logo-icon">
+           <svg viewBox="0 0 24 24" width="24" height="24" stroke="white" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg>
+        </div>
+        <div class="brand-text">
+          <h2>PropCRM</h2>
+          <span>Premium Edition</span>
+        </div>
+      </div>
+      
+      <nav class="nav-menu">
+        <div style="font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin: 8px 0 8px 12px; font-weight: 700;">Quản lý hệ thống</div>
+        <button class="nav-item active"><i class="icon" data-icon="leads"></i> Leads <span style="background:var(--primary);color:white;padding:2px 8px;border-radius:12px;font-size:12px;" id="nav-count">0</span></button>
+        <button class="nav-item"><i class="icon" data-icon="chat"></i> Chat & Phân tích</button>
+        <button class="nav-item"><i class="icon" data-icon="analytics"></i> Báo Cáo Toàn Cảnh</button>
+      </nav>
+      
+      <div class="user-profile">
+        <div class="avatar">AD</div>
+        <div class="user-info">
+          <div class="name">Admin</div>
+          <div class="role">Sales Manager</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- RIGHT MAIN CONTENT -->
+    <main class="main-content glass-panel" style="background: rgba(0,0,0,0.4);">
+      <header class="topbar">
+        <div class="page-title">
+          <h1 id="main-title">Quản lý Leads</h1>
+          <p id="main-desc">Theo dõi và tương tác với khách hàng tiềm năng</p>
+        </div>
+        <div class="topbar-actions">
+          <div class="api-widget" id="api-widget">
+            <div class="api-status" id="api-status"></div>
+            <input type="text" id="api-url" value="http://127.0.0.1:8000" placeholder="API Server URL">
+            <button id="btn-connect" class="btn btn-outline" style="padding: 10px 16px; border-radius:30px; font-size:13px; width:auto; border:none; box-shadow: none;">Kết nối</button>
+          </div>
+          <button class="icon-btn" id="btn-theme" title="Đổi giao diện"><i class="icon" data-icon="theme"></i></button>
+          <button class="icon-btn" id="btn-refresh" title="Làm mới"><i class="icon" data-icon="refresh"></i></button>
+        </div>
+      </header>
+
+      <!-- VIEW: LEADS -->
+      <div id="view-leads" class="view-section" style="display: flex; flex-direction: column; flex: 1; overflow: hidden;">
+        <section class="stats-overview" id="stats-container">
+          <!-- Rendered by JS -->
+        </section>
+
+        <div class="filters-container glass-panel">
+          <div class="search-box">
+            <i class="icon" data-icon="search"></i>
+            <input type="text" id="input-search" placeholder="Nhập tên khách hàng, email, nhu cầu để tìm kiếm nhanh...">
+          </div>
+          <div class="filter-group">
+            <select id="filter-route">
+              <option value="">Luồng (All Routes)</option>
+              <option value="sales">Sales</option>
+              <option value="follow-up">Follow-up</option>
+              <option value="nurture">Nurture</option>
+            </select>
+            <select id="filter-status">
+              <option value="">Trạng thái (All Status)</option>
+              <option value="sales_notified">sales_notified</option>
+              <option value="followup_queued">followup_queued</option>
+              <option value="nurture_started">nurture_started</option>
+              <option value="send_to_saless">send_to_saless</option>
+              <option value="awaiting_human_follow_up">awaiting_human_follow_up</option>
+              <option value="queued_for_nurture">queued_for_nurture</option>
+            </select>
+            <select id="filter-label">
+              <option value="">Phân loại (All Labels)</option>
+              <option value="hot">🔥 Hot</option>
+              <option value="warm">⚡ Warm</option>
+              <option value="cold">❄️ Cold</option>
+            </select>
+            <button id="btn-clear-filters" class="btn btn-outline" style="border-radius:30px; padding: 14px 24px;">Xóa bộ lọc</button>
+          </div>
+        </div>
+
+        <div class="lead-list" id="table-body">
+          <!-- Rendered by JS -->
+        </div>
+        <div id="table-empty" class="empty-state hidden">
+          <div class="empty-icon">📂</div>
+          <h3 style="font-family:'Outfit'; font-size:24px; margin-bottom:8px;">Không tìm thấy kết quả</h3>
+          <p>Không có khách hàng nào phù hợp với bộ lọc hiện tại.</p>
+        </div>
+      </div>
+
+      <!-- VIEW: CHAT -->
+      <div id="view-chat" class="view-section" style="display:none; padding: 0 40px 40px; flex: 1; overflow: hidden;">
+        <div class="chat-layout glass-panel">
+            <!-- Left 1: Conversions List -->
+            <div class="chat-sidebar">
+                <div class="chat-list-heading">Danh sách hội thoại</div>
+                <div class="chat-list" id="chat-page-list"></div>
+            </div>
+
+            <!-- Mid: Omnichannel Chat -->
+            <div class="chat-main">
+                <div id="chat-page-empty" class="empty-state text-center" style="position:absolute; inset:0; background:rgba(0,0,0,0.4); z-index:10;">
+                   <i class="icon" data-icon="chat" style="width: 64px; height: 64px; opacity: 0.3; margin-bottom: 20px;"></i>
+                   <h3 style="font-family:'Outfit'; font-size:24px; margin-bottom:8px; font-weight:600;">Giao tiếp đa kênh</h3>
+                   <p style="font-size:15px;">Chọn một khách hàng bên trái để bắt đầu chat và phân tích khoa học.</p>
+                </div>
+
+                <div id="chat-page-active" style="display: flex; flex-direction: column; height: 100%;">
+                    <div class="chat-header">
+                       <div class="lead-ident" style="gap:20px;">
+                          <div class="initials" style="width:56px;height:56px;font-size:20px;background:linear-gradient(135deg,var(--primary),var(--accent));color:white;">AD</div>
+                          <div class="lead-ident-info">
+                             <strong id="chat-page-name" style="font-size:20px; font-family:'Outfit';">Khách Hàng</strong>
+                             <span id="chat-page-email">email@domain.com</span>
+                          </div>
+                       </div>
+                       <div style="display: flex; align-items: center; gap: 16px;">
+                          <div style="display: flex; align-items: center; gap: 10px; background: rgba(52,211,153,0.1); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(52,211,153,0.2);">
+                             <i class="icon" data-icon="success" style="color:var(--success);"></i>
+                             <span style="font-size: 13px; font-weight: 700; color: var(--success); font-family: 'Inter';">AI Đang Theo Dõi</span>
+                          </div>
+                          <div style="display: flex; align-items: center; gap: 12px; background: rgba(255,255,255,0.05); padding: 8px 16px; border-radius: 30px; border: 1px solid rgba(255,255,255,0.1);">
+                             <span style="font-size: 13px; font-weight: 700; color: white; font-family: 'Inter';">Tự động trả lời AI (Auto-Pilot)</span>
+                             <label class="switch">
+                               <input type="checkbox" id="ai-auto-toggle" checked>
+                               <span class="slider"></span>
+                             </label>
+                          </div>
+                       </div>
+                    </div>
+
+                    <div style="background: rgba(99,102,241,0.1); border-bottom: 1px solid rgba(255,255,255,0.05); padding: 12px 40px; z-index: 1;">
+                       <span style="font-size: 13px; font-weight: 600; color: var(--primary); letter-spacing: 0.5px;">💬 KÊNH GIAO TIẾP KHÁCH HÀNG TRỰC TIẾP (OMNICHANNEL)</span>
+                    </div>
+
+                    <div class="chat-messages" id="chat-page-messages"></div>
+
+                    <div class="chat-input-area">
+                       <div class="chat-input-wrapper">
+                          <input type="text" id="chat-page-input" placeholder="Nhập tin nhắn để gửi cho khách (hoặc điều hướng AI bot)...">
+                          <button id="btn-page-send-chat"><i class="icon" data-icon="send"></i></button>
+                       </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right 3: AI Details & Actions -->
+            <div class="chat-details" id="chat-details-panel" style="display:none;">
+                <div class="detail-group">
+                   <div><h4 style="margin: 0; font-size: 16px; font-weight: 700; color: white; font-family: 'Outfit'; margin-bottom: 20px; display:flex; align-items:center; gap:8px;">📊 Báo Cáo Analytics</h4></div>
+                   
+                   <div class="btn-wrapper">
+                      <button id="btn-page-analyze" class="btn btn-outline glow">🤖 Phân tích Logic Trích Xuất</button>
+                      <button id="btn-page-process" class="btn btn-primary glow">⚙️ Đẩy Dữ Liệu Gọi Pipeline</button>
+                   </div>
+                   
+                   <div class="summary-box">
+                      <strong style="color:var(--text-main); font-family:'Outfit';">AI Tóm Tắt Nhanh:</strong><br>
+                      <span id="chat-page-summary" style="color: var(--text-muted); margin-top:8px; display:block;">...</span>
+                   </div>
+                </div>
+
+                <div class="detail-group" style="gap: 16px;">
+                   <div class="detail-box">
+                     <div class="detail-label">Phân Loại Mức Độ (Label)</div>
+                     <div id="chat-info-label">...</div>
+                   </div>
+                   
+                   <div class="detail-box">
+                     <div class="detail-label">Phân Tích Nhu Cầu</div>
+                     <div id="chat-info-need" class="detail-value text-white">...</div>
+                   </div>
+
+                   <div class="detail-box">
+                     <div class="detail-label">Luồng Tiếp Cận (Route)</div>
+                     <div id="chat-info-route">...</div>
+                   </div>
+
+                   <div class="detail-box">
+                     <div class="detail-label">Trạng Thái Hệ Thống</div>
+                     <div id="chat-info-status" class="detail-value text-white">...</div>
+                   </div>
+
+                   <div class="detail-box" style="background: rgba(248,113,113,0.1); border-color: rgba(248,113,113,0.3); box-shadow: inset 4px 0 0 var(--danger);">
+                     <div class="detail-label" style="color: var(--danger);">Hành Động Khẩn (Next Action)</div>
+                     <div id="chat-info-next" class="detail-value" style="color: var(--danger);">...</div>
+                   </div>
+
+                   <div class="detail-box" style="background: rgba(255,255,255,0.05);">
+                     <div class="detail-label">AI Giải Thích Lý Do (Reasoning)</div>
+                     <div id="chat-info-reason" style="font-size: 13px; line-height: 1.6; color: var(--text-muted);">...</div>
+                   </div>
+                </div>
+            </div>
+        </div>
+      </div>
+
+      <!-- VIEW: ANALYTICS -->
+      <div id="view-analytics" class="view-section" style="display:none; padding:0 48px; flex:1; align-items:center; justify-content:center; flex-direction:column;">
+        <h2 style="font-size: 40px; margin-bottom: 16px; font-weight: 800; font-family: 'Outfit';">Báo Cáo Toàn Cảnh</h2>
+        <p style="color: var(--text-muted); margin-bottom: 48px; font-size: 16px;">Dữ liệu chuyển đổi khách hàng theo thời gian thực từ AI</p>
+        <div style="display: flex; gap: 32px; width:100%; max-width: 1000px;">
+          <div class="glass-panel" style="flex:1; padding: 48px 32px; border-top: 6px solid var(--primary); text-align:center;">
+            <div style="font-size: 64px; font-weight: 800; color: var(--primary); margin-bottom: 12px; font-family:'Outfit';" id="analytics-total">0</div>
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing:1px;">Tổng Lượng Leads</div>
+          </div>
+          <div class="glass-panel" style="flex:1; padding: 48px 32px; border-top: 6px solid var(--danger); text-align:center; position:relative; overflow:hidden;">
+            <div style="position:absolute; inset:0; background: radial-gradient(circle at bottom, rgba(248,113,113,0.2), transparent 70%);"></div>
+            <div style="font-size: 64px; font-weight: 800; color: var(--danger); margin-bottom: 12px; font-family:'Outfit'; position:relative;" id="analytics-hot">0</div>
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing:1px; position:relative;">Khách "Chín" (HOT)</div>
+          </div>
+          <div class="glass-panel" style="flex:1; padding: 48px 32px; border-top: 6px solid var(--success); text-align:center;">
+            <div style="font-size: 64px; font-weight: 800; color: var(--success); margin-bottom: 12px; font-family:'Outfit';" id="analytics-sales">0</div>
+            <div style="font-size: 15px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing:1px;">Đã Vào Tay Sales</div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- FLOATING AI COPILOT WIDGET -->
+  <div id="copilot-widget" class="floating-bot-panel">
+      <!-- Header -->
+      <div style="padding: 24px; background: linear-gradient(135deg, var(--accent), var(--primary)); color: white; display: flex; align-items: center; justify-content: space-between; border-radius: 28px 28px 0 0;">
+          <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="width: 48px; height: 48px; border-radius: 16px; background: rgba(255,255,255,0.2); backdrop-filter: blur(10px); display: flex; align-items: center; justify-content: center; padding: 8px; border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 10px 20px rgba(0,0,0,0.2);">
+                 <img src="https://cdni.iconscout.com/illustration/premium/thumb/robot-chat-bot-8717540-7053594.png" style="width:100%; object-fit: contain; filter: brightness(0) invert(1);">
+              </div>
+              <div>
+                  <h4 style="margin: 0; font-size: 18px; font-weight: 800; font-family: 'Outfit';">AI Copilot Nội Bộ</h4>
+                  <span style="font-size: 12px; opacity: 0.9; font-family: 'Inter';">Trung tâm lưu trữ Data Z-2026</span>
+              </div>
+          </div>
+          <button id="btn-close-copilot" style="background:rgba(0,0,0,0.2); width:32px; height:32px; border-radius:50%; border:none; color:white; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:0.3s;" onmouseover="this.style.background='rgba(0,0,0,0.4)'" onmouseout="this.style.background='rgba(0,0,0,0.2)'"><i class="icon" data-icon="close" style="width:16px;"></i></button>
+      </div>
+
+      <!-- Messages -->
+      <div id="chat-copilot-messages" style="flex: 1; padding: 24px; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; scroll-behavior: smooth; background: transparent;">
+          <div style="background: rgba(255,255,255,0.05); padding: 20px; border-radius: 16px; text-align:center; color: var(--text-muted); font-size:13px; font-family:'Inter'; line-height:1.5; border: 1px solid rgba(255,255,255,0.05);">
+             👋 Chào sếp, tôi là trợ lý AI Nội bộ.<br>Hãy hỏi tôi mọi kịch bản sales, bảng giá phòng, hợp đồng cho thuê...
+          </div>
+      </div>
+      
+      <!-- Input -->
+      <div style="padding: 20px 24px; border-top: 1px solid rgba(255,255,255,0.1); background: rgba(0,0,0,0.3);">
+        <div style="display: flex; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15); border-radius: 100px; padding: 6px; box-shadow: inset 0 2px 4px rgba(0,0,0,0.2); transition: 0.3s;" onfocusin="this.style.borderColor='var(--accent)'" onfocusout="this.style.borderColor='rgba(255,255,255,0.15)'">
+          <input type="text" id="chat-copilot-input" placeholder="Hỏi tôi bất cứ điều gì..." style="flex: 1; background: transparent; border: none; padding: 8px 20px; color: white; font-size: 14px; outline: none; font-family: 'Inter';">
+          <button id="btn-page-send-copilot" style="width: 40px; height: 40px; border-radius: 50%; border: none; background: linear-gradient(135deg, var(--accent), var(--primary)); color: white; cursor: pointer; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 15px rgba(168,85,247,0.4);"><i class="icon" data-icon="send" style="width:16px;"></i></button>
+        </div>
+      </div>
+  </div>
+
+  <button id="btn-floating-copilot" class="floating-bot-btn">
+    <i class="icon" data-icon="chat" style="stroke:white; width:30px;height:30px;"></i>
+  </button>
+
+  <div id="toast-container" class="toast-container"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tư Vấn Bất Động Sản</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./customer.css">
+</head>
+<body>
+  <div class="chat-container">
+    <header class="chat-header">
+      <div class="avatar">CS</div>
+      <div class="info">
+        <h3>Chăm Sóc Khách Hàng</h3>
+        <span>Luôn sẵn sàng hỗ trợ bạn</span>
+      </div>
+      <div class="api-connect">
+        <input type="text" id="api-url" value="http://127.0.0.1:8000" placeholder="API Server" title="Địa chỉ kết nối thay khách hàng">
+        <input type="text" id="lead-id" value="1" placeholder="Lead ID" style="width: 50px;" title="ID của bạn trong hệ thống (Giả lập)">
+        <button id="btn-connect">Kết nối</button>
+      </div>
+    </header>
+
+    <div class="chat-messages" id="chat-messages">
+       <div style="text-align:center; padding: 20px; font-size: 13px; color: #94a3b8;">Nhấn kết nối để xem lịch sử chat của bạn với hệ thống.</div>
+    </div>
+
+    <div class="chat-input">
+      <input type="text" id="msg-input" placeholder="Nhập tin nhắn để tư vấn viên hoặc hệ thống trả lời...">
+      <button id="btn-send"><svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" fill="none" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></button>
+    </div>
+  </div>
+  <script type="module" src="./customer.js"></script>
+</body>
+</html>

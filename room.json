@@ -1,0 +1,65 @@
+[
+    {
+      "id": 1,
+      "title": "Phòng gác lửng 20m2",
+      "location": "Gò Vấp P.6 - Phan Huy Ích",
+      "price_million": 2.7,
+      "features": "Máy lạnh, bếp riêng, gần ĐH Văn Lang"
+    },
+    {
+      "id": 2,
+      "title": "Phòng trọ giá rẻ 15m2", 
+      "location": "Gò Vấp P.7",
+      "price_million": 1.8,
+      "features": "WC riêng, giờ tự do, gần chợ"
+    },
+    {
+      "id": 3,
+      "title": "Phòng gia đình 25m2",
+      "location": "Gò Vấp P.12",
+      "price_million": 3.8,
+      "features": "Full nội thất, ban công, an ninh"
+    },
+    {
+      "id": 4,
+      "title": "Studio mini gần sân bay",
+      "location": "Tân Bình P.15 - Phan Huy Ích",
+      "price_million": 2.9,
+      "features": "Wifi, máy lạnh, hẻm xe hơi"
+    },
+    {
+      "id": 5,
+      "title": "Phòng trọ Lý Thường Kiệt",
+      "location": "Tân Bình P.7",
+      "price_million": 3.0,
+      "features": "Căn hộ mini, gần chợ Tân Bình"
+    },
+    {
+      "id": 6,
+      "title": "Phòng rộng Hoàng Hoa Thám",
+      "location": "Tân Bình - Cộng Hòa",
+      "price_million": 3.2,
+      "features": "30m2, cửa sổ, gần T3 sân bay"
+    },
+    {
+      "id": 7,
+      "title": "Studio full NT Hồ Văn Huê",
+      "location": "Phú Nhuận P.9",
+      "price_million": 4.2,
+      "features": "27m2, ban công, trung tâm"
+    },
+    {
+      "id": 8,
+      "title": "Phòng mini giá rẻ",
+      "location": "Phú Nhuận - Phan Xích Long",
+      "price_million": 2.0,
+      "features": "18m2, sạch sẽ, gần Gia Định"
+    },
+    {
+      "id": 9,
+      "title": "Studio cao cấp Nguyễn Đình Chiểu",
+      "location": "Phú Nhuận",
+      "price_million": 6.0,
+      "features": "35m2, view đẹp, full tiện ích"
+    }
+  ]
