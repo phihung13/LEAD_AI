@@ -1,0 +1,13 @@
+version: '3.8'
+
+services:
+  web:
+    build: .
+    container_name: ailead_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./leads.db:/app/leads.db
+    environment:
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+    restart: unless-stopped

@@ -1,5 +1,5 @@
 import json
-from llm import call_llm
+from app.services.llm import call_llm
 
 def clean_json_text(text: str) -> str:
     text = text.strip()

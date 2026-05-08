@@ -52,6 +52,12 @@
           </div>
           <button class="icon-btn" id="btn-theme" title="Đổi giao diện"><i class="icon" data-icon="theme"></i></button>
           <button class="icon-btn" id="btn-refresh" title="Làm mới"><i class="icon" data-icon="refresh"></i></button>
+          
+          <!-- Nút mới: Chuyển đến trang customer -->
+          <a href="./customer.html" class="btn btn-primary" style="padding: 12px 24px; font-size: 14px; text-decoration: none; border-radius: 14px; font-weight: 600;">
+            <i class="icon" data-icon="user" style="width: 18px; height: 18px;"></i>
+            Khách hàng
+          </a>
         </div>
       </header>
 
@@ -140,6 +146,7 @@
                                <span class="slider"></span>
                              </label>
                           </div>
+                          <button class="icon-btn" id="btn-open-insights" title="Thông số Khách hàng" style="width: 44px; height: 44px; border: 1px solid rgba(255,255,255,0.2);"><i class="icon" data-icon="info"></i></button>
                        </div>
                     </div>
 
@@ -158,10 +165,12 @@
                 </div>
             </div>
 
-            <!-- Right 3: AI Details & Actions -->
-            <div class="chat-details" id="chat-details-panel" style="display:none;">
-                <div class="detail-group">
-                   <div><h4 style="margin: 0; font-size: 16px; font-weight: 700; color: white; font-family: 'Outfit'; margin-bottom: 20px; display:flex; align-items:center; gap:8px;">📊 Báo Cáo Analytics</h4></div>
+            <!-- Right 3: AI Details & Actions (Slide-out Drawer) -->
+            <div class="drawer-overlay" id="drawer-overlay"></div>
+            <div class="chat-details drawer" id="chat-details-panel">
+                <button id="btn-close-insights" class="icon-btn" style="position:absolute; top:24px; right:24px; border:none; background:transparent;"><i class="icon" data-icon="close"></i></button>
+                <div class="detail-group" style="padding-top: 10px;">
+                   <div><h4 style="margin: 0; font-size: 16px; font-weight: 700; color: var(--text-main); font-family: 'Outfit'; margin-bottom: 20px; display:flex; align-items:center; gap:8px;">📊 Báo Cáo Analytics</h4></div>
                    
                    <div class="btn-wrapper">
                       <button id="btn-page-analyze" class="btn btn-outline glow">🤖 Phân tích Logic Trích Xuất</button>

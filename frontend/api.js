@@ -20,6 +20,14 @@ export const api = {
   listLeads: () => request('/leads'),
   getLead: id => request(`/leads/${id}`),
   analyzeLead: id => request(`/leads/${id}/analyze`, { method: 'POST' }),
-  processLead: id => request(`/process-lead/${id}`, { method: 'POST' }),
+  processLead: id => request(`/leads/${id}/process`, { method: 'POST' }),
   chat: (lead_id, message) => request('/chat', { method: 'POST', body: JSON.stringify({ lead_id, message }) }),
+  toggleAI: (id, ai_paused) =>
+    request(`/leads/${id}/toggle-ai`, {
+      method: 'POST',
+      body: typeof ai_paused === 'boolean' ? JSON.stringify({ ai_paused }) : undefined,
+    }),
+  salesMsg: (id, message) => request(`/leads/${id}/sales-msg`, { method: 'POST', body: JSON.stringify({ message }) }),
+  clearChatHistory: id => request(`/leads/${id}/clear-history`, { method: 'POST' }),
 };
+

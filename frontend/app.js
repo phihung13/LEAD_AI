@@ -20,6 +20,7 @@ const state = { leads: [], filtered: [], activeLead: null, activeChatLead: null 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '—').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":"&#39;",'"':'&quot;'}[c]));
 const initials = name => (name || '?').split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();
+const fmt = s => esc(s).replace(/\n/g, '<br>');
 
 /* --- Setup Icons --- */
 document.querySelectorAll('i.icon').forEach(el => {
@@ -233,8 +234,20 @@ function parseHistory(raw) {
   try { return JSON.parse(raw); } catch { return []; }
 }
 
+function historySig(arr, aiPaused) {
+  const normalized = (arr || []).map(m => ({
+    u: String(m?.user ?? '').trim(),
+    a: String(m?.ai ?? '').trim(),
+  }));
+  return `${JSON.stringify(normalized)}|paused:${aiPaused ? 1 : 0}`;
+}
+
 function updateChatPageUI(lead) {
   state.activeChatLead = lead;
+  const autoToggle = $('ai-auto-toggle');
+  if (autoToggle) {
+    autoToggle.checked = lead.ai_paused !== 1;
+  }
   
   $('chat-page-empty').style.display = 'none';
   $('chat-page-active').style.display = 'flex';
@@ -251,26 +264,43 @@ function updateChatPageUI(lead) {
   $('chat-info-reason').textContent = lead.reason || '—';
 
   // Chat Summary
-  $('chat-page-summary').innerHTML = `<strong>Tóm tắt lý lịch:</strong> ${esc(lead.chat_summary || 'Chưa có tóm tắt tự động nào.')}`;
+  $('chat-page-summary').innerHTML = `<strong>Tóm tắt lý lịch:</strong> ${fmt(lead.chat_summary || 'Chưa có tóm tắt tự động nào.')}`;
   
   // Build Message History
   const history = parseHistory(lead.chat_history);
   const chatBox = $('chat-page-messages');
-  
-  if (history.length === 0) {
-    chatBox.innerHTML = `<div style="text-align:center; padding: 20px; margin: auto; color: var(--text-muted); font-size:13px;">Chưa có lịch sử giao tiếp với khách hàng. Lịch sử sẽ đồng bộ khi khách hàng nhắn tin.</div>`;
-  } else {
-    chatBox.innerHTML = history.map(m => `
+  const rendered = [];
+  history.forEach(m => {
+    const userText = (m?.user ?? '').toString().trim();
+    const aiText = (m?.ai ?? '').toString().trim();
+    if (userText) {
+      rendered.push(`
       <div class="msg other">
         <div class="msg-speaker">Khách hàng (${esc(lead.name)})</div>
-        <div class="msg-bubble">${esc(m.user)}</div>
-      </div>
+        <div class="msg-bubble">${fmt(userText)}</div>
+      </div>`);
+    }
+    if (aiText) {
+      rendered.push(`
       <div class="msg self">
         <div class="msg-speaker">Sales / AI Auto-Bot</div>
-        <div class="msg-bubble">${esc(m.ai)}</div>
-      </div>
-    `).join('');
+        <div class="msg-bubble">${fmt(aiText)}</div>
+      </div>`);
+    } else if (userText && lead.ai_paused !== 1) {
+      rendered.push(`
+      <div class="msg self">
+        <div class="msg-speaker">Sales / AI Auto-Bot</div>
+        <div class="msg-bubble" style="opacity:0.75;">AI đang trả lời...</div>
+      </div>`);
+    }
+  });
+  
+  if (rendered.length === 0) {
+    chatBox.innerHTML = `<div style="text-align:center; padding: 20px; margin: auto; color: var(--text-muted); font-size:13px;">Chưa có lịch sử giao tiếp với khách hàng. Lịch sử sẽ đồng bộ khi khách hàng nhắn tin.</div>`;
+  } else {
+    chatBox.innerHTML = rendered.join('');
   }
+  chatBox.dataset.historySig = historySig(history, lead.ai_paused === 1);
   chatBox.scrollTop = chatBox.scrollHeight;
 }
 
@@ -436,11 +466,6 @@ document.addEventListener('DOMContentLoaded', () => {
   $('btn-page-analyze').addEventListener('click', doAnalyze);
   $('btn-page-process').addEventListener('click', doProcess);
   
-  // Toggle AI Switch
-  $('ai-auto-toggle').addEventListener('change', (e) => {
-    toast(`Chế độ tự động trả lời (AI Auto-Pilot) đã được ${e.target.checked ? 'BẬT' : 'TẮT'} cho khách hàng này.`, 'info');
-  });
-
   // Floating Copilot widget toggle
   const copilotBtn = $('btn-floating-copilot');
   const copilotWidget = $('copilot-widget');
@@ -458,6 +483,19 @@ document.addEventListener('DOMContentLoaded', () => {
       }
   });
 
+  // Insights Drawer Toggle
+  $('btn-open-insights')?.addEventListener('click', () => {
+     $('drawer-overlay')?.classList.add('open');
+     $('chat-details-panel')?.classList.add('open');
+  });
+  
+  const closeInsights = () => {
+     $('drawer-overlay')?.classList.remove('open');
+     $('chat-details-panel')?.classList.remove('open');
+  };
+  $('btn-close-insights')?.addEventListener('click', closeInsights);
+  $('drawer-overlay')?.addEventListener('click', closeInsights);
+
   // Omnichannel message intercept & send
   async function sendOmniChat() {
      const input = $('chat-page-input');
@@ -466,9 +504,8 @@ document.addEventListener('DOMContentLoaded', () => {
      input.value = '';
      input.disabled = true;
      
-     // Override the chatbot with sales manually stepping in
      try {
-       await api.chat(state.activeChatLead.id, `(Dừng bot tự động, thay mặt Sales thông báo trực tiếp nội dung sau dưới dạng AI) ${msg}`);
+       await api.salesMsg(state.activeChatLead.id, msg);
        const updated = await api.getLead(state.activeChatLead.id);
        updateChatPageUI(updated);
      } catch(err) {
@@ -478,6 +515,35 @@ document.addEventListener('DOMContentLoaded', () => {
        input.focus();
      }
   }
+  
+  // Real-time Polling & AI Toggle
+  $('ai-auto-toggle')?.addEventListener('change', async (e) => {
+    if(!state.activeChatLead) return;
+    try {
+      const res = await api.toggleAI(state.activeChatLead.id, !e.target.checked);
+      state.activeChatLead.ai_paused = res.ai_paused ? 1 : 0;
+      e.target.checked = !res.ai_paused;
+      toast(`Chế độ Tự động trả lời AI đã được ${!res.ai_paused ? 'BẬT' : 'TẮT'}.`, 'info');
+    } catch(err) {
+      toast('Lỗi API: không thể lưu trạng thái AI', 'error');
+      e.target.checked = !e.target.checked;
+    }
+  });
+
+  setInterval(async () => {
+    if(!state.activeChatLead) return;
+    try {
+       const fresh = await api.getLead(state.activeChatLead.id);
+       if(!fresh || !fresh.chat_history) return;
+       let history;
+       try { history = JSON.parse(fresh.chat_history); } catch { return; }
+       
+       const box = $('chat-page-messages');
+       const currentSig = box?.dataset?.historySig || '';
+       const freshSig = historySig(history, fresh.ai_paused === 1);
+       if (freshSig !== currentSig) updateChatPageUI(fresh);
+    } catch(e) {}
+  }, 3000);
 
   $('btn-page-send-chat').addEventListener('click', sendOmniChat);
   $('chat-page-input').addEventListener('keydown', e => { if (e.key === 'Enter') sendOmniChat(); });

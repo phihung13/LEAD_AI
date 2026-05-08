@@ -1,7 +1,9 @@
 import sqlite3
 from typing import Dict, Any
 
-DB_FILE = "leads.db"
+import os
+
+DB_FILE = os.path.join(os.path.dirname(__file__), "../../data/leads.db")
 
 
 def get_conn():
@@ -37,6 +39,11 @@ def init_db():
         followup_note TEXT,
         assigned_to TEXT,
         last_contact_at TEXT,
+        ai_paused INTEGER DEFAULT 0,
+        channel TEXT DEFAULT 'web',
+        external_user_id TEXT,
+        external_thread_id TEXT,
+        memory_state TEXT,
         created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )
     """)
@@ -49,8 +56,15 @@ def init_db():
         "next_action": "TEXT",
         "followup_note": "TEXT",
         "assigned_to": "TEXT",
-        "last_contact_at": "TEXT"
+        "last_contact_at": "TEXT",
+        "ai_paused": "INTEGER DEFAULT 0",
+        "sales_stage": "INTEGER DEFAULT 0",  # 0=Greet → 4=Close
+        "channel": "TEXT DEFAULT 'web'",
+        "external_user_id": "TEXT",
+        "external_thread_id": "TEXT",
+        "memory_state": "TEXT"
     }
+
 
     for col_name, col_type in extra_columns.items():
         if not column_exists(cursor, "leads", col_name):
@@ -69,9 +83,10 @@ def create_lead(data: Dict[str, Any]):
     INSERT INTO leads (
         name, email, company, need,
         label, reason, route, status,
-        chat_history, chat_summary
+        chat_history, chat_summary,
+        channel, external_user_id, external_thread_id
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     """, (
         data.get("name", "Unknown"),
         data.get("email", "unknown@email.com"),
@@ -82,7 +97,10 @@ def create_lead(data: Dict[str, Any]):
         data.get("route"),
         data.get("status"),
         data.get("chat_history", "[]"),
-        data.get("chat_summary", "")
+        data.get("chat_summary", ""),
+        data.get("channel", "web"),
+        data.get("external_user_id"),
+        data.get("external_thread_id"),
     ))
 
     lead_id = cursor.lastrowid
@@ -115,6 +133,27 @@ def get_lead(lead_id: int):
     conn.close()
     return dict(row) if row else None
 
+def get_lead_by_external_identity(channel: str, external_user_id: str, external_thread_id: str | None = None):
+    init_db()
+    conn = get_conn()
+    cursor = conn.cursor()
+
+    if external_thread_id:
+        cursor.execute("""
+            SELECT * FROM leads
+            WHERE channel = ? AND external_user_id = ? AND external_thread_id = ?
+            ORDER BY id DESC LIMIT 1
+        """, (channel, external_user_id, external_thread_id))
+    else:
+        cursor.execute("""
+            SELECT * FROM leads
+            WHERE channel = ? AND external_user_id = ?
+            ORDER BY id DESC LIMIT 1
+        """, (channel, external_user_id))
+    row = cursor.fetchone()
+    conn.close()
+    return dict(row) if row else None
+
 
 def update_lead(lead_id: int, data: Dict[str, Any]):
     init_db()
@@ -130,7 +169,10 @@ def update_lead(lead_id: int, data: Dict[str, Any]):
         "name", "email", "company", "need",
         "label", "reason", "route", "status",
         "chat_history", "chat_summary",
-        "next_action", "followup_note", "assigned_to", "last_contact_at"
+        "next_action", "followup_note", "assigned_to", "last_contact_at",
+        "ai_paused",
+        "channel", "external_user_id", "external_thread_id",
+        "memory_state"
     ]
 
     merged = old_lead.copy()
@@ -154,7 +196,12 @@ def update_lead(lead_id: int, data: Dict[str, Any]):
         next_action = ?,
         followup_note = ?,
         assigned_to = ?,
-        last_contact_at = ?
+        last_contact_at = ?,
+        ai_paused = ?,
+        channel = ?,
+        external_user_id = ?,
+        external_thread_id = ?,
+        memory_state = ?
     WHERE id = ?
     """, (
         merged.get("name"),
@@ -171,6 +218,11 @@ def update_lead(lead_id: int, data: Dict[str, Any]):
         merged.get("followup_note"),
         merged.get("assigned_to"),
         merged.get("last_contact_at"),
+        merged.get("ai_paused", 0),
+        merged.get("channel", "web"),
+        merged.get("external_user_id"),
+        merged.get("external_thread_id"),
+        merged.get("memory_state"),
         lead_id
     ))
 
